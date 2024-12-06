@@ -1,0 +1,20 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
+ */
+package apng.utils
+
+internal import ohos.resource_manager.Resource as ohosResource
+
+public class DefaultEngineKey {
+    // 生成内存缓存key
+    public static func generateMemoryKey(resource: ohosResource): String {
+        let key = "loadSrc=" + resource.bundleName + ";"
+        return key;
+    }
+
+    // 生成内存缓存key
+    public static func generateMemoryKey(src: String): String {
+        let key = "loadSrc=" + src + ";"
+        return key
+    }
+}

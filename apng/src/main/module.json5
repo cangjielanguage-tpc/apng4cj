@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "apng",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}
