@@ -75,161 +75,161 @@ public class ApngDispatcher {
         Emitter.emit(tempRequest.requestId, data: eventData);
     }
 
-          func executeJob(request: ApngRequest) {
-            spawn {
-            	 if (!this.executingJobMap.contains(request.requestId)) {
-              this.executingJobMap.put(request.requestId, request)
+    public func executeJob(request: ApngRequest) {
+        spawn {
+            if (!this.executingJobMap.contains(request.requestId)) {
+                this.executingJobMap.put(request.requestId, request)
             }
             let imageSrc = request.imageSrc
             if (imageSrc.isSome() && imageSrc().startsWith("http")) {
-
                 let p = HashMap<String, EventDataType>()
                 p.put("requestId", STRING(""))
                 let eventData = EventData(p)
 
-              if (request.requestState == ApngRequestState.DESTROY) {
-                Apng().instance.setExecutingJobMap(request)
-                Emitter.emit(request.requestId, data: eventData)
-                this.dispatchNextJob()
-                return
-              }
+                if (request.requestState == ApngRequestState.DESTROY) {
+                    Apng().instance.setExecutingJobMap(request)
+                    Emitter.emit(request.requestId, data: eventData)
+                    this.dispatchNextJob()
+                    return
+                }
 
-//              taskpool.execute(loadData, imageSrc).then(async (data) => {
-//                if (!data) {
-//                  request.timeTaken = errText;
-//                  Apng.getInstance().setExecutingJobMap(request);
-//                  emitter.emit(request.requestId, eventData);
-//                } else {
-//                  let apng = data as APNG;
-//                  if (apng) {
-//                    await this.getImageArr(apng, request);
-//                  }
-//                }
-//                this.dispatchNextJob();
-//                return;
-//              }).catch((e: string) => {
-//                Apng.getInstance().setExecutingJobMap(request);
-//                emitter.emit(request.requestId, eventData);
-//                this.dispatchNextJob();
-//                return;
-//              })
+            //              taskpool.execute(loadData, imageSrc).then(async (data) => {
+            //                if (!data) {
+            //                  request.timeTaken = errText;
+            //                  Apng.getInstance().setExecutingJobMap(request);
+            //                  emitter.emit(request.requestId, eventData);
+            //                } else {
+            //                  let apng = data as APNG;
+            //                  if (apng) {
+            //                    await this.getImageArr(apng, request);
+            //                  }
+            //                }
+            //                this.dispatchNextJob();
+            //                return;
+            //              }).catch((e: string) => {
+            //                Apng.getInstance().setExecutingJobMap(request);
+            //                emitter.emit(request.requestId, eventData);
+            //                this.dispatchNextJob();
+            //                return;
+            //              })
             } else {
-              var apngManager = APngManager()
-//              if (imageSrc instanceof Uint8Array) {
-//                this.executeTask(request, imageSrc, false);
-//              } else
 
-                 let fut: Future<Unit> = spawn {
-                        apngManager.getAPNGInstanceFormSandbox(imageSrc)
+                //              if (imageSrc instanceof Uint8Array) {
+                //                this.executeTask(request, imageSrc, false);
+                //              } else
+                if (let Some(v) <- imageSrc) {
+                    var fut = spawn {
+                        var apngManager = APngManager()
+                        return apngManager.getAPNGInstanceFormSandbox(v)
                     }
                     fut.get()
+                    this.executeTask(request, fut.get(), false)
+                }
+            }
+        }
+    }
 
-                let buffer = await apngManager.getAPNGInstanceFormSandbox(imageSrc)
+    public func executeTask(request: ApngRequest, bufferArray: Array<UInt8>, isResource: Bool) {
+        let apng: APNG = APNG()
 
-                this.executeTask(request, buffer, false)
+        let p = HashMap<String, EventDataType>()
+        p.put("requestId", STRING(""))
+        let eventData = EventData(p)
+
+        if (request.requestState == ApngRequestState.DESTROY || bufferArray.size == 0) {
+            Apng().instance.setExecutingJobMap(request)
+            Emitter.emit(request.requestId, data: eventData)
+            this.dispatchNextJob()
+            return
+        }
+        var copieArray = bufferArray
+        if (isResource) {
+            //          copieArray = bufferArray.slice()
+            //          buffer = Uint8Array();
+        }
+        //        taskpool.execute(getAPNGInstance, copieArray).then(async (data) => {
+        //          if (!data) {
+        //            emitter.emit(request.requestId, eventData);
+        //          } else {
+        //            apng = data as APNG;
+        //            await this.getImageArr(apng, request);
+        //          }
+        //          this.dispatchNextJob();
+        //        }).catch((e: string) => {
+        //          console.error('taskpool execute task error :' + e);
+        //        })
+    }
+
+    public func dispatchNextJob(): Unit {
+        let request = this.jobQueue.pop()
+        if (let Some(v) <- request) {
+            if (v.requestState == ApngRequestState.PROGRESS) {
+                this.executeJob(v)
+            }
+        }
+    }
+
+    public func getImageArr(apng: APNG, request: ApngRequest): Unit {
+        spawn {
+            if (apng.frames.size > 0) {
+                var imagePixelArr: ArrayList<String> = ArrayList<String>()
+                request.styleInfo = apng.frames
+                request.apngWidth = parsingLength(request.apngWidth, request.context)
+                request.apngHeight = parsingLength(request.apngHeight, request.context)
+
+                for (item in apng.frames) {
+                    if (request.apngWidth != 0.0 || request.apngHeight != 0.0) {
+                        request.maxWidth = max(request.maxWidth, item.width)
+                        request.maxHeight = max(request.maxHeight, item.height)
+                    }
+                    var bufferArr = item.imageBuffer
+                    //            var buffer = bufferArr.reduce((rst, item) =>{
+                    //                           return typedArrayConcat(rst, item)
+                    //            })
+
+                    //            try {
+                    //              const b = bufferUtil.from(buffer);
+                    //              const pbase64 = `data:image/png;base64,${b.toString('base64')}`;
+                    //              imagePixelArr.push(pbase64);
+                    //            } catch (error) {
+                    //              console.log('FG error ' + JSON.stringify(error));
+                    //            }
+                    item.imageBuffer = ArrayList<UInt8>()
+
+                    if (imagePixelArr.size == apng.frames.size) {
+                        request.imageArr = imagePixelArr
+                        imagePixelArr = ArrayList<String>()
+                    }
+                }
+            } else {
+                request.timeTaken = errText
             }
 
-          }
-    //
-    //  executeTask(request: ApngRequest, buffer: Uint8Array, isResource: boolean) {
-    //    let apng: APNG = new APNG();
-    //    let eventData: emitter.EventData = { data: { "requestId": '' } }
-    //    if (request.requestState === ApngRequestState.DESTROY || !buffer || buffer.length === 0) {
-    //      Apng.getInstance().setExecutingJobMap(request);
-    //      emitter.emit(request.requestId, eventData);
-    //      this.dispatchNextJob();
-    //      return;
-    //    }
-    //    let copieArray = buffer;
-    //    if (isResource) {
-    //      copieArray = buffer.slice()
-    //      buffer = new Uint8Array();
-    //    }
-    //    taskpool.execute(getAPNGInstance, copieArray).then(async (data) => {
-    //      if (!data) {
-    //        emitter.emit(request.requestId, eventData);
-    //      } else {
-    //        apng = data as APNG;
-    //        await this.getImageArr(apng, request);
-    //      }
-    //      this.dispatchNextJob();
-    //    }).catch((e: string) => {
-    //      console.error('taskpool execute task error :' + e);
-    //    })
-    //  }
-    //
-    //  dispatchNextJob() {
-    //    while (true) {
-    //      let request = this.jobQueue.pop();
-    //      if (request === undefined) {
-    //        break;
-    //      } else if (request.requestState === ApngRequestState.PROGRESS) {
-    //        this.executeJob(request);
-    //        break;
-    //      }
-    //    }
-    //  }
-    //
-    //  async getImageArr(apng: APNG, request: ApngRequest): Promise<void> {
-    //    if (apng.frames.length) {
-    //      let imagePixelArr: Array<string> = [];
-    //      request.styleInfo = apng.frames;
-    //      request.apngWidth = await parsingLength(request.apngWidth, request.context);
-    //      request.apngHeight = await parsingLength(request.apngHeight, request.context);
-    //      apng.frames.forEach((item) => {
-    //        if (request.apngWidth != 0 || request.apngHeight != 0) {
-    //          request.maxWidth = request.maxWidth > item.width ? request.maxWidth : item.width;
-    //          request.maxHeight = request.maxHeight > item.height ? request.maxHeight : item.height;
-    //        }
-    //        const bufferArr = item.imageBuffer;
-    //        const buffer = bufferArr.reduce((rst, item) => {
-    //          return typedArrayConcat(rst, item)
-    //        }, new ArrayBuffer(0))
-    //        try {
-    //          const b = bufferUtil.from(buffer);
-    //          const pbase64 = `data:image/png;base64,${b.toString('base64')}`;
-    //          imagePixelArr.push(pbase64);
-    //        } catch (error) {
-    //          console.log('FG error ' + JSON.stringify(error));
-    //        }
-    //        item.imageBuffer = [];
-    //
-    //        if (imagePixelArr.length === apng.frames.length) {
-    //          request.imageArr = imagePixelArr;
-    //          imagePixelArr = [];
-    //        }
-    //      })
-    //    } else {
-    //      request.timeTaken = errText;
-    //    }
-    //
-    //    let eventData: emitter.EventData = {
-    //      data: {
-    //        "requestId": request.requestId
-    //      }
-    //    }
-    //    if (Apng.getInstance().getEnableCache()) {
-    //      this.saveDataToCache(request);
-    //    }
-    //    Apng.getInstance().setExecutingJobMap(request);
-    //    emitter.emit(request.requestId, eventData);
-    //  }
-    //
-    //  private saveDataToCache(request: ApngRequest) {
-    //    let tempRequest =
-    //      new ApngRequest(request.requestId, ApngRequestState.PROGRESS, request.context, request.apngWidth,
-    //        request.apngHeight)
-    //    tempRequest.apngWidth = request.apngWidth;
-    //    tempRequest.apngHeight = request.apngHeight;
-    //    tempRequest.styleInfo = request.styleInfo;
-    //    tempRequest.timeTaken = request.timeTaken;
-    //    tempRequest.imageArr = request.imageArr;
-    //    tempRequest.maxWidth = request.maxWidth;
-    //    tempRequest.maxHeight = request.maxHeight;
-    //    if (!Apng.getInstance().existMemoryCache(request.key)) {
-    //      Apng.getInstance().saveMemoryCache(request.key, tempRequest);
-    //    }
-    //  }
+            let p = HashMap<String, EventDataType>()
+            p.put("requestId", STRING(request.requestId))
+            let eventData = EventData(p)
+
+            if (Apng().instance.getEnableCache()) {
+                this.saveDataToCache(request)
+            }
+            Apng().instance.setExecutingJobMap(request)
+            Emitter.emit(request.requestId, data: eventData)
+        }
+    }
+    private func saveDataToCache(request: ApngRequest) {
+        let tempRequest = ApngRequest(request.requestId, ApngRequestState.PROGRESS, request.context, request.apngWidth,
+            request.apngHeight, Option<String>.None)
+        tempRequest.apngWidth = request.apngWidth
+        tempRequest.apngHeight = request.apngHeight
+        tempRequest.styleInfo = request.styleInfo
+        tempRequest.timeTaken = request.timeTaken
+        tempRequest.imageArr = request.imageArr
+        tempRequest.maxWidth = request.maxWidth
+        tempRequest.maxHeight = request.maxHeight
+        if (!Apng().instance.existMemoryCache(request.key)) {
+            Apng().instance.saveMemoryCache(request.key, tempRequest)
+        }
+    }
 }
 
 public func parsingLength(value: Float64, context: AbilityContext): Float64 {
@@ -251,9 +251,9 @@ public func parseString(str: String): Float64 {
     return 0.0
 }
 
-public func typedArrayConcat(buffer1: Array<UInt8>, buffer2: Array<UInt8>): Array<UInt8> {
+public func typedArrayConcat(buffer1: ArrayList<UInt8>, buffer2: ArrayList<UInt8>): ArrayList<UInt8> {
     let a = ArrayList<UInt8>()
     a.appendAll(buffer1)
     a.appendAll(buffer2)
-    return a.toArray()
+    return a
 }

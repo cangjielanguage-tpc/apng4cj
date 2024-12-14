@@ -16,7 +16,7 @@ public class DefaultEngineKey {
     public static func generateMemoryKey(src: ?String): String {
         var key = ""
         if (let Some(s) <- src) {
-        	key = s
+            key = s
         }
         return "loadSrc=" + key + ";"
     }

@@ -9,12 +9,12 @@ public class ApngRequest {
     public var requestState: ApngRequestState = ApngRequestState.PROGRESS
     public var apngWidth: Float64 = 0.0
     public var apngHeight: Float64 = 0.0
-    public var styleInfo: Array<Frame> = []
+    public var styleInfo: ArrayList<Frame> = ArrayList<Frame>()
     public var context: AbilityContext
     public var maxWidth: Float64 = 0.0
     public var maxHeight: Float64 = 0.0
     public var timeTaken: String = "加载中..."
-    public var imageArr: Array<String> = []
+    public var imageArr: ArrayList<String> = ArrayList<String>()
     public var key: String = ""
 
     public init(requestId: String, requestState: ApngRequestState, context: AbilityContext, apngWidth: Float64,

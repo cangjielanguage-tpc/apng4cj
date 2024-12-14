@@ -16,7 +16,7 @@ public class ApngComponent {
     var appearState: Bool = false
     @Consume
     @Watch[resetSrc]
-    var src: ?OhosResource = Option<OhosResource>.None
+    var src: ?String = Option<String>.None
     var speedRate: Int64 = defaultSpeed
     var apngWidth: Float64 = 0.0
     var apngHeight: Float64 = 0.0
@@ -59,6 +59,8 @@ public class ApngComponent {
     @State
     var controller: ?ApngController = Option<ApngController>.None
 
+    private let apng_instance: Apng = Apng()
+
     func resetSrc() {
         this.initData()
     }
@@ -91,22 +93,25 @@ public class ApngComponent {
             // 开启一次监听
             Emitter.once(
                 requestId,
-                {
-                    data: EventData =>
-                    let request: ?ApngRequest = Apng().instance.getExecutingJobMap().get(requestId);
-                    if (request.isNone()) {
-                        Apng.getInstance().getExecutingJobMap().remove(requestId);
-                        return
+                EventCallback(
+                    "callback",
+                    {
+                        data: EventData =>
+                        let request: ?ApngRequest = apng_instance.instance.getExecutingJobMap().get(requestId);
+                        if (request.isNone()) {
+                            apng_instance.instance.getExecutingJobMap().remove(requestId)
+                            return
+                        }
+                        this.apngWidth = request().apngWidth
+                        this.apngHeight = request().apngHeight
+                        this.styleInfo = request().styleInfo
+                        this.maxWidth = request().maxWidth
+                        this.maxHeight = request().maxHeight
+                        this.timeTaken = request().timeTaken
+                        this.imageArr = request().imageArr
+                        apng_instance.instance.getExecutingJobMap().remove(requestId)
                     }
-                    this.apngWidth = request().apngWidth
-                    this.apngHeight = request().apngHeight
-                    this.styleInfo = request().styleInfo
-                    this.maxWidth = request().maxWidth
-                    this.maxHeight = request().maxHeight
-                    this.timeTaken = request().timeTaken
-                    this.imageArr = request().imageArr
-                    Apng.getInstance().getExecutingJobMap().remove(requestId);
-                }
+                )
             )
         }
     }

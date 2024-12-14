@@ -15,25 +15,25 @@ public class Apng {
             _instance ?? {
                 =>
                 let v = Apng()
-                _instance = Apng()
+                _instance = v
                 v
             }()
         }
     }
 
-      func execute(request: ApngRequest): Unit {
+    func execute(request: ApngRequest): Unit {
         spawn {
             this.dispatcher.enqueue(request)
         }
-      }
+    }
 
-      public func getExecutingJobMap(): LightWeightMap<string, ApngRequest> {
+    public func getExecutingJobMap(): HashMap<String, ApngRequest> {
         return this.dispatcher.executingJobMap;
-      }
+    }
 
-      public func setExecutingJobMap(request: ApngRequest): Unit {
+    public func setExecutingJobMap(request: ApngRequest): Unit {
         this.dispatcher.executingJobMap.put(request.requestId, request);
-      }
+    }
 
     func getEnableCache(): Bool {
         return this.enableCache

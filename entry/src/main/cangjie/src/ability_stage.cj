@@ -1,9 +1,9 @@
 package ohos_app_cangjie_entry
 
-internal import ohos.ability.Ability
-internal import ohos.ability.Want
-internal import ohos.ability.LaunchParam
-internal import ohos.window.WindowStage
+import ohos.base.*
+import ohos.component.*
+import ohos.state_manage.*
+import ohos.state_macro_manage.*
 
 class MyAbilityStage <: AbilityStage {
     public override func onCreate(): Unit {
