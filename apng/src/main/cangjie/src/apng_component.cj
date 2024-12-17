@@ -17,6 +17,7 @@ public class ApngComponent {
     @Consume
     @Watch[resetSrc]
     var src: ?String = Option<String>.None
+    var resourceSrc: ?OhosResource = Option<OhosResource>.None
     var speedRate: Int64 = defaultSpeed
     var apngWidth: Float64 = 0.0
     var apngHeight: Float64 = 0.0

@@ -24,9 +24,9 @@ class EntryView {
     func build() {
         Row {
             Column {
-                Button(message).onClick {
-
-                }.fontSize(40).height(80)
+                Button("SingleApngV1").fontSize(14).onClick {
+                    => Router.push(url: "SingleApngV1")
+                }
             }.width(100.percent)
         }.height(100.percent)
     }
