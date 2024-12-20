@@ -27,16 +27,16 @@ class SingleApngV1 {
                 Scroll() {
                     Column() {
                         Text("资源文件图片")
-                                    Row() {
-                                      ApngComponent(
-                                        resourceSrc: @r(app.media.stack),
-                                        speedRate: this.speedRate,
-                                        controller: this.controllerMap.playerA
-                                      )
-                                    }
-                                    .width('100%')
-                                    .height('30%')
-                                    .justifyContent(FlexAlign.Center)
+                        //                                    Row() {
+                        //                                      ApngComponent(
+                        //                                        resourceSrc: @r(app.media.stack),
+                        //                                        speedRate: this.speedRate,
+                        //                                        controller: this.controllerMap.playerA
+                        //                                      )
+                        //                                    }
+                        //                                    .width('100%')
+                        //                                    .height('30%')
+                        //                                    .justifyContent(FlexAlign.Center)
                     }
                 }
             }.margin(left: 16, right: 16)
