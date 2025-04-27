@@ -1,11 +1,11 @@
 [
     {
-        "Name": "apng4cj-init_code_2",
-        "License": "MIT License",
+        "Name": "APNG4Android",
+        "License": "Apache-2.0 license",
         "License File": "LICENSE.txt",
-        "Version Number": "1.1.2",
-        "Owner": "xiafeng@huawei.com",
-        "Upstream URL": "https://github.com/davidmz/apng-js",
-        "Description": "apng-js provides functions for parse and render animated PNG's (APNG)"
+        "Version Number": "v3.0.2",
+        "Owner": "penfeizhou",
+        "Upstream URL": "https://github.com/penfeizhou/APNG4Android",
+        "Description": "Android animation support for APNG & Animated WebP & Gif & Animated AVIF, High performance"
     }
 ]
